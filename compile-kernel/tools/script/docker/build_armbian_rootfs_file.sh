@@ -198,6 +198,8 @@ EOF
         fi
 
         # 05. Add armbian-kernel script
+        sudo chroot $tmp_rootfs systemctl mask NetworkManager
+        sudo chroot $tmp_rootfs systemctl enable --now systemd-networkd systemd-resolved
         if [[ -n "${compile_kernel}" && "${compile_kernel}" =~ ^(true|yes)$ ]]; then
             down_script="https://raw.githubusercontent.com/ophub/amlogic-s9xxx-armbian/refs/heads/main/build-armbian/armbian-files/common-files/usr/sbin/armbian-kernel"
             add_script="usr/sbin/armbian-kernel"
