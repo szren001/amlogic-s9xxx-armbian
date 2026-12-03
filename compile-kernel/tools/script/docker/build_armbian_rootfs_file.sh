@@ -200,13 +200,33 @@ EOF
         # 05. Add armbian-kernel script
         sudo chroot $tmp_rootfs systemctl mask NetworkManager
         sudo chroot $tmp_rootfs systemctl enable --now systemd-networkd
-        sudo chroot $tmp_rootfs apt purge -y bluez cups ppp
-        sudo chroot $tmp_rootfs systemctl mask systemd-journald-audit
-        sudo chroot $tmp_rootfs apt autoremove -y
-        sudo chroot $tmp_rootfs apt clean
         sudo chroot $tmp_rootfs systemctl mask dnsmasq
         sudo chroot $tmp_rootfs systemctl mask systemd-resolved
         sudo chroot $tmp_rootfs systemctl mask swap.target
+        sudo chroot $tmp_rootfs systemctl mask wpa_supplicant
+        # sudo chroot $tmp_rootfs systemctl mask systemd-timesyncd
+        # sudo chroot $tmp_rootfs systemctl mask cron
+        sudo chroot $tmp_rootfs systemctl mask rsyslog
+        sudo chroot $tmp_rootfs systemctl mask avahi-daemon
+        sudo chroot $tmp_rootfs systemctl mask ModemManager
+
+        sudo mkdir -p $tmp_rootfs/etc/systemd/journald.conf.d
+        sudo chroot $tmp_rootfs bash -c 'cat > /etc/systemd/journald.conf.d/00-volatile.conf << EOF
+[Journal]
+Storage=volatile
+Compress=yes
+RuntimeMaxUse=8M
+RuntimeKeepFree=2M
+MaxRetentionSec=7day
+EOF'
+
+        sudo chroot $tmp_rootfs apt purge -y wpasupplicant modemmanager avahi-daemon
+        sudo chroot $tmp_rootfs apt purge -y nis openbsd-inetd talk
+        sudo chroot $tmp_rootfs apt purge -y bluez cups ppp
+        sudo chroot $tmp_rootfs apt autoremove -y
+        sudo chroot $tmp_rootfs apt clean
+        
+
         if [[ -n "${compile_kernel}" && "${compile_kernel}" =~ ^(true|yes)$ ]]; then
             down_script="https://raw.githubusercontent.com/ophub/amlogic-s9xxx-armbian/refs/heads/main/build-armbian/armbian-files/common-files/usr/sbin/armbian-kernel"
             add_script="usr/sbin/armbian-kernel"
